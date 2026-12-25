@@ -405,7 +405,7 @@ export class VideoEngine {
     const tagW = Math.round(ctx.measureText(tagText).width + 36 * scale);
 
     // Scrolling ticker copy
-    const cleanCopy = (tickerText || 'US AMERICA TIMES · LIVE US & INDIA NEWS BULLETIN').trim();
+    const cleanCopy = (tickerText || 'INDIA AMERICA TIMES · LIVE US & INDIA NEWS BULLETIN').trim();
     const loopStr = `${cleanCopy}   ◆   ${cleanCopy}   ◆   `;
     ctx.font = `600 ${Math.round(22 * scale)}px "Plus Jakarta Sans", sans-serif`;
     const singleW = ctx.measureText(`${cleanCopy}   ◆   `).width;
@@ -477,7 +477,7 @@ export class VideoEngine {
     ctx.fillText(this.getEditionLabel(project), centerX, centerY - 82 * scale);
 
     // Channel Name
-    const channel = (project.channelName || 'US AMERICA TIMES').toUpperCase();
+    const channel = (project.channelName || 'INDIA AMERICA TIMES').toUpperCase();
     ctx.fillStyle = theme.ink;
     ctx.font = `800 ${Math.round(70 * scale)}px "Newsreader", Georgia, serif`;
     const titleLines = wrapText(ctx, channel, W * 0.84, 2);
@@ -517,7 +517,7 @@ export class VideoEngine {
 
     ctx.fillStyle = theme.ink;
     ctx.font = `800 ${Math.round(60 * scale)}px "Newsreader", Georgia, serif`;
-    ctx.fillText((project.channelName || 'US AMERICA TIMES').toUpperCase(), cx, cy - 22 * scale);
+    ctx.fillText((project.channelName || 'INDIA AMERICA TIMES').toUpperCase(), cx, cy - 22 * scale);
 
     ctx.fillStyle = theme.accent;
     ctx.font = `700 ${Math.round(24 * scale)}px "Plus Jakarta Sans", sans-serif`;
@@ -723,7 +723,7 @@ export class VideoEngine {
     const leftPad = Math.round((isPortrait ? 44 : 64) * scale);
 
     // Channel pill
-    const chLabel = (project.channelName || 'US AMERICA TIMES').toUpperCase();
+    const chLabel = (project.channelName || 'INDIA AMERICA TIMES').toUpperCase();
     ctx.font = `800 ${Math.round(20 * scale)}px "Plus Jakarta Sans", sans-serif`;
     const chW = Math.round(ctx.measureText(chLabel).width + 34 * scale);
     const chH = Math.round(40 * scale);

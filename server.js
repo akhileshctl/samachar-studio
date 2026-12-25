@@ -520,7 +520,7 @@ async function fetchSingleFeed(feedMeta, forceRefresh = false) {
     const resp = await fetch(feedMeta.url, {
       signal: controller.signal,
       headers: {
-        'User-Agent': 'USAmericaTimes/1.0 (+https://localhost; RSS News Video Studio)',
+        'User-Agent': 'IndiaAmericaTimes/1.0 (+https://localhost; RSS News Video Studio)',
         Accept: 'application/rss+xml, application/xml, text/xml, application/atom+xml, */*'
       }
     });
@@ -793,7 +793,7 @@ app.post('/api/projects', (req, res) => {
   const projectRecord = {
     id: existingIdx >= 0 ? db.projects[existingIdx].id : `proj-${Date.now()}`,
     title,
-    channelName: String(payload.channelName || 'US AMERICA TIMES').slice(0, 40),
+    channelName: String(payload.channelName || 'INDIA AMERICA TIMES').slice(0, 40),
     aspectRatio: payload.aspectRatio || '9:16',
     theme: payload.theme || 'crimson',
     musicTrack: payload.musicTrack || 'breaking',
@@ -837,7 +837,7 @@ app.use((err, _req, res, next) => {
 
 if (require.main === module) {
   app.listen(PORT, HOST, () => {
-    console.log(`US America Times running at http://localhost:${PORT}`);
+    console.log(`India America Times running at http://localhost:${PORT}`);
   });
 }
 

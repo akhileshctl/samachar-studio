@@ -1,4 +1,4 @@
-# US America Times — Live US & India News Video Studio
+# India America Times — Live India & US News Video Studio
 
 Turn live US and Indian news channels into broadcast-ready vertical reels (`9:16`), widescreen YouTube bulletins (`16:9`), and square social videos (`1:1`) directly in the browser.
 
@@ -7,7 +7,7 @@ Turn live US and Indian news channels into broadcast-ready vertical reels (`9:16
 - **Live US & India News Wire**: Aggregates real-time RSS feeds from major US channels (**New York Times**, **NBC News**, **CBS News**, **NPR News**, **Google News US**) and Indian channels (**NDTV India**, **Times of India**, **The Hindu**, **Google News India**) with **All / US / India** region switching, topic filters (*Top*, *National*, *Business*, *Tech*, *Sports*, *Entertainment*, *Custom*), search, and custom RSS/Atom feed support.
 - **HD Broadcast Video Compositor (`30 FPS`)**: Renders `1080×1920`, `1920×1080`, and `1080×1080` videos using HTML5 Canvas 2D and `MediaRecorder` (`6 Mbps`) with:
   - 4 broadcast themes (*Prime Time Crimson*, *Morning Editorial*, *Bharat Express*, *Tech & Markets*)
-  - Dynamic region-aware intro & outro slates (`US AMERICA TIMES`)
+  - Dynamic region-aware intro & outro slates (`INDIA AMERICA TIMES`)
   - Ken Burns camera motion (*Zoom In*, *Zoom Out*, *Pan Left*, *Pan Right*)
   - Studio graphic fallbacks for articles without photos
   - Scrolling lower-third `LIVE WIRE` breaking ticker & dual ET / IST broadcast clock

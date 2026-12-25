@@ -32,7 +32,7 @@ const state = {
   project: {
     id: null,
     title: 'US & India Daily News Bulletin',
-    channelName: 'US AMERICA TIMES',
+    channelName: 'INDIA AMERICA TIMES',
     aspectRatio: '9:16',
     theme: 'crimson',
     musicTrack: 'breaking',
@@ -211,7 +211,7 @@ function articleToScene(article, indexHint = 0) {
     title: article.title,
     summary: article.summary || '',
     category: (article.category || 'news').toUpperCase(),
-    source: article.source || 'US America Times',
+    source: article.source || 'India America Times',
     imageUrl: article.imageUrl || '',
     duration: 6,
     motion: MOTION_CYCLE[indexHint % MOTION_CYCLE.length]
@@ -859,7 +859,7 @@ async function runVideoExport() {
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-|-$/g, '')
-        .slice(0, 42) || 'us-america-times-video';
+        .slice(0, 42) || 'india-america-times-video';
     el.btnDownloadVideo.href = result.url;
     el.btnDownloadVideo.download = `${safeSlug}.${result.extension}`;
 
@@ -985,10 +985,10 @@ function wireEvents() {
       id: `scene-${Date.now()}`,
       articleId: null,
       region: state.region === 'india' ? 'india' : 'us',
-      title: 'Breaking Update — US America Times',
+      title: 'Breaking Update — India America Times',
       summary: 'Customize this headline, summary, and image to include your own editorial segment.',
       category: 'BREAKING',
-      source: state.project.channelName || 'US AMERICA TIMES',
+      source: state.project.channelName || 'INDIA AMERICA TIMES',
       imageUrl: '',
       duration: 6,
       motion: 'zoom-in'
