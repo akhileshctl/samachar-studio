@@ -15,6 +15,7 @@ const audioEngine = new AudioEngine();
 const videoEngine = new VideoEngine();
 
 const state = {
+  region: 'all',
   category: 'all',
   searchQuery: '',
   articles: [],
@@ -30,8 +31,8 @@ const state = {
   lastExportUrl: null,
   project: {
     id: null,
-    title: 'India Daily News Bulletin',
-    channelName: 'SAMACHAR BRIEF',
+    title: 'US & India Daily News Bulletin',
+    channelName: 'US AMERICA TIMES',
     aspectRatio: '9:16',
     theme: 'crimson',
     musicTrack: 'breaking',
@@ -50,6 +51,7 @@ const el = {
   liveSourceSummary: document.getElementById('liveSourceSummary'),
   projectCountChip: document.getElementById('projectCountChip'),
   newsList: document.getElementById('newsList'),
+  regionStrip: document.getElementById('regionStrip'),
   newsSearchInput: document.getElementById('newsSearchInput'),
   categoryStrip: document.getElementById('categoryStrip'),
   btnRefreshFeed: document.getElementById('btnRefreshFeed'),
@@ -129,6 +131,7 @@ const el = {
   addFeedForm: document.getElementById('addFeedForm'),
   feedNameInput: document.getElementById('feedNameInput'),
   feedUrlInput: document.getElementById('feedUrlInput'),
+  feedRegionInput: document.getElementById('feedRegionInput'),
   feedCategoryInput: document.getElementById('feedCategoryInput'),
   feedFormError: document.getElementById('feedFormError'),
   customFeedManageList: document.getElementById('customFeedManageList'),
@@ -173,19 +176,25 @@ function relativeTime(iso) {
   return `${Math.round(hrs / 24)}d ago`;
 }
 
-function startIstClock() {
+function startDualClock() {
   const update = () => {
     try {
-      const formatted = new Intl.DateTimeFormat('en-IN', {
+      const now = new Date();
+      const et = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/New_York',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      }).format(now);
+      const ist = new Intl.DateTimeFormat('en-IN', {
         timeZone: 'Asia/Kolkata',
         hour: '2-digit',
         minute: '2-digit',
-        second: '2-digit',
         hour12: false
-      }).format(new Date());
-      el.istClock.textContent = `${formatted} IST`;
+      }).format(now);
+      el.istClock.textContent = `${et} ET · ${ist} IST`;
     } catch {
-      el.istClock.textContent = 'IST LIVE';
+      el.istClock.textContent = 'ET · IST LIVE';
     }
   };
   update();
@@ -198,10 +207,11 @@ function articleToScene(article, indexHint = 0) {
   return {
     id: `scene-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
     articleId: article.id || null,
+    region: article.region || 'us',
     title: article.title,
     summary: article.summary || '',
-    category: (article.category || 'india').toUpperCase(),
-    source: article.source || 'India Wire',
+    category: (article.category || 'news').toUpperCase(),
+    source: article.source || 'US America Times',
     imageUrl: article.imageUrl || '',
     duration: 6,
     motion: MOTION_CYCLE[indexHint % MOTION_CYCLE.length]
@@ -473,14 +483,16 @@ function renderNewsList() {
   const queuedIds = new Set(state.project.scenes.map((s) => s.articleId).filter(Boolean));
   if (state.articles.length === 0) {
     el.newsList.innerHTML =
-      '<div class="empty-state">No India headlines matched your filter. Try another category or refresh.</div>';
+      '<div class="empty-state">No US or India headlines matched your filter. Try another region, category, or refresh.</div>';
     return;
   }
 
   el.newsList.innerHTML = state.articles
     .map((article) => {
       const isQueued = queuedIds.has(article.id);
-      const initials = (article.source || 'IN').slice(0, 2).toUpperCase();
+      const initials = (article.source || 'US').slice(0, 2).toUpperCase();
+      const regionKey = article.region === 'us' ? 'us' : article.region === 'india' ? 'india' : 'custom';
+      const regionText = regionKey === 'us' ? 'US' : regionKey === 'india' ? 'INDIA' : 'WIRE';
       const thumbHtml = article.imageUrl
         ? `<img class="news-thumb" src="${escapeHtml(getProxiedImageUrl(article.imageUrl))}" alt="" loading="lazy" onerror="this.style.display='none'" />`
         : `<div class="news-thumb-fallback" aria-hidden="true">${escapeHtml(initials)}</div>`;
@@ -491,6 +503,7 @@ function renderNewsList() {
             ${thumbHtml}
             <div class="news-card-body">
               <div class="news-meta-line">
+                <span class="region-pill ${regionKey}">${regionText}</span>
                 <span class="news-source-tag">${escapeHtml(article.source)}</span>
                 <span>·</span>
                 <span>${relativeTime(article.publishedAt)}</span>
@@ -575,26 +588,52 @@ async function autoBuildBulletin(silent = false) {
   if (state.articles.length === 0) return;
   stopPlayback();
 
-  // Prioritize stories with imagery across varied sources
   const withImg = state.articles.filter((a) => a.imageUrl);
   const withoutImg = state.articles.filter((a) => !a.imageUrl);
   const pool = [...withImg, ...withoutImg];
 
   const picked = [];
   const usedSources = new Set();
+
+  if (state.region === 'all') {
+    // Balance 2 US + 2 India visual stories when viewing All Channels
+    const usPool = pool.filter((a) => a.region === 'us');
+    const inPool = pool.filter((a) => a.region === 'india');
+    const pickFrom = (list, limit) => {
+      const out = [];
+      for (const art of list) {
+        if (out.length >= limit) break;
+        if (!usedSources.has(art.source) || out.length >= limit - 1) {
+          out.push(art);
+          usedSources.add(art.source);
+        }
+      }
+      return out;
+    };
+    const usPicked = pickFrom(usPool, 2);
+    const inPicked = pickFrom(inPool, 2);
+    for (let i = 0; i < 2; i++) {
+      if (usPicked[i]) picked.push(usPicked[i]);
+      if (inPicked[i]) picked.push(inPicked[i]);
+    }
+  }
+
   for (const art of pool) {
     if (picked.length >= 4) break;
+    if (picked.some((p) => p.id === art.id)) continue;
     if (!usedSources.has(art.source) || picked.length >= 2) {
       picked.push(art);
       usedSources.add(art.source);
     }
   }
 
+  const regionTitle =
+    state.region === 'us' ? 'US News Bulletin' : state.region === 'india' ? 'India News Bulletin' : 'US & India News Bulletin';
   state.project.id = null;
-  state.project.title = `India News Bulletin (${new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })})`;
+  state.project.title = `${regionTitle} (${new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })})`;
   state.project.scenes = picked.map((art, i) => articleToScene(art, i));
   state.selectedSceneId = state.project.scenes[0]?.id || null;
-  state.currentTime = state.project.showIntro ? 3.2 : 0.4;
+  state.currentTime = state.project.showIntro ? 3.5 : 0.8;
   fillTickerFromWire();
   syncSettingsUI();
   renderNewsList();
@@ -603,21 +642,32 @@ async function autoBuildBulletin(silent = false) {
   await videoEngine.preloadProjectImages(state.project);
   renderCanvasAtCurrentTime();
   if (!silent) {
-    showToast(`Built ${state.project.scenes.length}-story India news bulletin`);
+    showToast(`Built ${state.project.scenes.length}-story ${regionTitle}`);
   }
 }
 
 async function loadLiveNews(forceRefresh = false) {
-  el.newsList.innerHTML = '<div class="empty-state">Fetching live Indian news feeds…</div>';
+  el.newsList.innerHTML = '<div class="empty-state">Fetching live US &amp; India news channels…</div>';
   try {
     const data = await fetchNews({
+      region: state.region,
       category: state.category,
       q: state.searchQuery,
       refresh: forceRefresh
     });
     state.articles = data.articles || [];
     const activeFeeds = (data.feeds || []).filter((f) => f.ok && f.count > 0);
-    el.liveSourceSummary.textContent = `${state.articles.length} live stories · ${activeFeeds.length} Indian feeds`;
+    const usCount = activeFeeds.filter((f) => f.region === 'us').length;
+    const inCount = activeFeeds.filter((f) => f.region === 'india').length;
+    let channelSummary = `${activeFeeds.length} live channels`;
+    if (usCount > 0 && inCount > 0) {
+      channelSummary = `${usCount} US & ${inCount} India channels`;
+    } else if (usCount > 0) {
+      channelSummary = `${usCount} US channels`;
+    } else if (inCount > 0) {
+      channelSummary = `${inCount} India channels`;
+    }
+    el.liveSourceSummary.textContent = `${state.articles.length} live stories · ${channelSummary}`;
 
     renderNewsList();
 
@@ -627,7 +677,7 @@ async function loadLiveNews(forceRefresh = false) {
     }
   } catch (err) {
     el.liveSourceSummary.textContent = 'Feed refresh error';
-    el.newsList.innerHTML = `<div class="empty-state">Could not load India news: ${escapeHtml(err.message)}</div>`;
+    el.newsList.innerHTML = `<div class="empty-state">Could not load news channels: ${escapeHtml(err.message)}</div>`;
   }
 }
 
@@ -809,7 +859,7 @@ async function runVideoExport() {
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-|-$/g, '')
-        .slice(0, 42) || 'india-news-video';
+        .slice(0, 42) || 'us-america-times-video';
     el.btnDownloadVideo.href = result.url;
     el.btnDownloadVideo.download = `${safeSlug}.${result.extension}`;
 
@@ -820,7 +870,7 @@ async function runVideoExport() {
       <span>Size: ${sizeMb} MB</span>
       <span>Format: .${result.extension.toUpperCase()}</span>
     `;
-    showToast('HD India news video rendered successfully!');
+    showToast('HD broadcast video rendered successfully!');
   } catch (err) {
     if (err.message !== 'Render cancelled') {
       showToast(`Export failed: ${err.message}`, true);
@@ -830,6 +880,16 @@ async function runVideoExport() {
 }
 
 function wireEvents() {
+  // Region switcher (All / US / India)
+  el.regionStrip.querySelectorAll('.region-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      el.regionStrip.querySelectorAll('.region-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.region = btn.dataset.region;
+      loadLiveNews(false);
+    });
+  });
+
   // Category tabs
   el.categoryStrip.querySelectorAll('.cat-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -924,10 +984,11 @@ function wireEvents() {
     const custom = {
       id: `scene-${Date.now()}`,
       articleId: null,
-      title: 'Breaking Update from India Desk',
+      region: state.region === 'india' ? 'india' : 'us',
+      title: 'Breaking Update — US America Times',
       summary: 'Customize this headline, summary, and image to include your own editorial segment.',
       category: 'BREAKING',
-      source: state.project.channelName || 'SAMACHAR BRIEF',
+      source: state.project.channelName || 'US AMERICA TIMES',
       imageUrl: '',
       duration: 6,
       motion: 'zoom-in'
@@ -1043,7 +1104,7 @@ function wireEvents() {
   });
   el.btnFillTicker.addEventListener('click', () => {
     fillTickerFromWire();
-    showToast('Updated ticker with live India headlines');
+    showToast('Updated ticker with live US & India headlines');
   });
   el.settingMusicTrack.addEventListener('change', () => {
     state.project.musicTrack = el.settingMusicTrack.value;
@@ -1154,6 +1215,7 @@ function wireEvents() {
       const res = await addCustomFeed({
         name: el.feedNameInput.value.trim(),
         url: el.feedUrlInput.value.trim(),
+        region: el.feedRegionInput.value,
         category: el.feedCategoryInput.value
       });
       el.feedNameInput.value = '';
@@ -1174,7 +1236,7 @@ function wireEvents() {
 
 // Initialize Studio
 async function init() {
-  startIstClock();
+  startDualClock();
   applyCanvasResolution();
   syncSettingsUI();
   wireEvents();

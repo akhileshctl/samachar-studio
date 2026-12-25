@@ -1,5 +1,6 @@
-export async function fetchNews({ category = 'all', q = '', refresh = false } = {}) {
+export async function fetchNews({ region = 'all', category = 'all', q = '', refresh = false } = {}) {
   const params = new URLSearchParams();
+  if (region) params.set('region', region);
   if (category) params.set('category', category);
   if (q) params.set('q', q);
   if (refresh) params.set('refresh', '1');
@@ -18,11 +19,11 @@ export async function fetchFeeds() {
   return res.json();
 }
 
-export async function addCustomFeed({ name, url, category }) {
+export async function addCustomFeed({ name, url, category, region = 'us' }) {
   const res = await fetch('/api/feeds', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name, url, category })
+    body: JSON.stringify({ name, url, category, region })
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {

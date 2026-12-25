@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Samachar Studio — India News Feed to Broadcast Video Maker</title>
-  <meta name="description" content="Turn live Indian news feeds into broadcast-ready vertical reels, YouTube news bulletins, and square social videos directly in your browser." />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23171614'/%3E%3Crect x='5' y='6' width='22' height='6' rx='1' fill='%23e86c1c'/%3E%3Crect x='5' y='13' width='22' height='6' rx='1' fill='%23faf8f4'/%3E%3Crect x='5' y='20' width='22' height='6' rx='1' fill='%2315803d'/%3E%3C/svg%3E" />
+  <title>US America Times — Live US &amp; India News Video Studio</title>
+  <meta name="description" content="Turn live US and Indian news channels into broadcast-ready vertical reels, YouTube news bulletins, and square social videos directly in your browser." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23111827'/%3E%3Crect x='5' y='6' width='22' height='6' rx='1' fill='%231d4ed8'/%3E%3Crect x='5' y='13' width='22' height='6' rx='1' fill='%23f8f5ef'/%3E%3Crect x='5' y='20' width='22' height='6' rx='1' fill='%23c73220'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,700;0,6..72,800;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -15,20 +15,20 @@
   <header class="masthead" role="banner">
     <div class="masthead-left">
       <div class="brand-mark" aria-hidden="true">
-        <span class="brand-bar saffron"></span>
+        <span class="brand-bar navy"></span>
         <span class="brand-bar white"></span>
-        <span class="brand-bar green"></span>
+        <span class="brand-bar crimson"></span>
       </div>
       <div class="brand-copy">
-        <h1 class="brand-title">Samachar Studio</h1>
-        <span class="brand-sub">India News Video Desk</span>
+        <h1 class="brand-title">US America Times</h1>
+        <span class="brand-sub">US &amp; India News Video Desk</span>
       </div>
     </div>
 
     <div class="masthead-center">
-      <div class="ist-clock" id="istClock" aria-label="Current Indian Standard Time">--:--:-- IST</div>
+      <div class="ist-clock" id="istClock" aria-label="Current US Eastern and India Standard Time">--:-- ET · --:-- IST</div>
       <span class="divider-dot" aria-hidden="true"></span>
-      <span class="feed-meta" id="liveSourceSummary">Connecting India feeds…</span>
+      <span class="feed-meta" id="liveSourceSummary">Connecting US &amp; India channels…</span>
     </div>
 
     <div class="masthead-actions">
@@ -49,12 +49,12 @@
   </header>
 
   <main class="studio-workspace" role="main">
-    <!-- LEFT COLUMN: LIVE INDIA NEWS DESK -->
-    <section class="panel panel-news" aria-label="Live India News Feed">
+    <!-- LEFT COLUMN: LIVE US & INDIA NEWS DESK -->
+    <section class="panel panel-news" aria-label="Live US and India News Feed">
       <div class="panel-header">
         <div>
-          <h2 class="panel-title">India Wire</h2>
-          <p class="panel-subtitle">Pick stories to build your broadcast reel</p>
+          <h2 class="panel-title">Live News Wire</h2>
+          <p class="panel-subtitle">Live channels from US &amp; India</p>
         </div>
         <div class="panel-header-actions">
           <button type="button" class="btn-icon" id="btnAddFeed" title="Add custom RSS feed" aria-label="Add custom RSS feed">
@@ -67,13 +67,19 @@
       </div>
 
       <div class="news-controls">
+        <div class="region-strip" id="regionStrip" role="group" aria-label="Channel region">
+          <button type="button" class="region-btn active" data-region="all">All Channels</button>
+          <button type="button" class="region-btn" data-region="us">US Channels</button>
+          <button type="button" class="region-btn" data-region="india">India Channels</button>
+        </div>
+
         <div class="search-box">
           <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input type="search" id="newsSearchInput" placeholder="Search India headlines, cities, topics…" autocomplete="off" />
+          <input type="search" id="newsSearchInput" placeholder="Search US &amp; India headlines, topics…" autocomplete="off" />
         </div>
 
         <nav class="category-strip" id="categoryStrip" aria-label="News categories">
-          <button type="button" class="cat-btn active" data-category="all">All India</button>
+          <button type="button" class="cat-btn active" data-category="all">All Topics</button>
           <button type="button" class="cat-btn" data-category="top">Top</button>
           <button type="button" class="cat-btn" data-category="national">National</button>
           <button type="button" class="cat-btn" data-category="business">Business</button>
@@ -86,13 +92,13 @@
         <div class="quick-curate-bar">
           <button type="button" class="btn btn-subtle btn-full" id="btnAutoBulletin">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-            <span>Auto-Build 4-Story India Bulletin</span>
+            <span>Auto-Build 4-Story US &amp; India Bulletin</span>
           </button>
         </div>
       </div>
 
       <div class="news-list" id="newsList" role="list" aria-live="polite">
-        <div class="empty-state">Loading live India news feeds…</div>
+        <div class="empty-state">Loading live US &amp; India news channels…</div>
       </div>
     </section>
 
@@ -261,12 +267,12 @@
         <div class="settings-form">
           <div class="field-group">
             <label for="settingProjectTitle">Bulletin Title</label>
-            <input type="text" id="settingProjectTitle" maxlength="100" value="India Daily News Bulletin" />
+            <input type="text" id="settingProjectTitle" maxlength="100" value="US &amp; India Daily News Bulletin" />
           </div>
 
           <div class="field-group">
             <label for="settingChannelName">Channel Brand / Watermark</label>
-            <input type="text" id="settingChannelName" maxlength="36" value="SAMACHAR BRIEF" />
+            <input type="text" id="settingChannelName" maxlength="36" value="US AMERICA TIMES" />
           </div>
 
           <div class="toggle-grid">
@@ -361,7 +367,7 @@
           <div class="export-meta-row" id="exportMetaRow"></div>
           <div class="modal-footer-inline">
             <button type="button" class="btn btn-secondary" id="btnReExport">Render Again</button>
-            <a class="btn btn-primary" id="btnDownloadVideo" download="samachar-bulletin.webm">
+            <a class="btn btn-primary" id="btnDownloadVideo" download="us-america-times-bulletin.webm">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
               <span>Download Video</span>
             </a>
@@ -375,30 +381,41 @@
   <div class="modal-backdrop" id="feedModal" hidden role="dialog" aria-modal="true" aria-labelledby="feedModalTitle">
     <div class="modal-card">
       <div class="modal-head">
-        <h2 id="feedModalTitle">Add Indian RSS News Feed</h2>
+        <h2 id="feedModalTitle">Add US or India RSS News Feed</h2>
         <button type="button" class="btn-icon" id="btnCloseFeedModal" aria-label="Close modal">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
       <form class="modal-body" id="addFeedForm">
         <div class="field-group">
-          <label for="feedNameInput">Publication Name</label>
-          <input type="text" id="feedNameInput" required maxlength="60" placeholder="e.g., Indian Express, LiveMint, Deccan Herald" />
+          <label for="feedNameInput">Channel / Publication Name</label>
+          <input type="text" id="feedNameInput" required maxlength="60" placeholder="e.g., Reuters US, Indian Express, Fox News, LiveMint" />
         </div>
         <div class="field-group">
           <label for="feedUrlInput">RSS / Atom Feed URL</label>
-          <input type="url" id="feedUrlInput" required placeholder="https://indianexpress.com/section/india/feed/" />
+          <input type="url" id="feedUrlInput" required placeholder="https://rss.nytimes.com/services/xml/rss/nyt/US.xml" />
         </div>
-        <div class="field-group">
-          <label for="feedCategoryInput">Category</label>
-          <select id="feedCategoryInput">
-            <option value="custom">Custom</option>
-            <option value="national">National</option>
-            <option value="business">Business</option>
-            <option value="tech">Tech</option>
-            <option value="sports">Sports</option>
-            <option value="entertainment">Entertainment</option>
-          </select>
+        <div class="field-row">
+          <div class="field-group">
+            <label for="feedRegionInput">Region</label>
+            <select id="feedRegionInput">
+              <option value="us">US Channel</option>
+              <option value="india">India Channel</option>
+              <option value="custom">Global / Other</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="feedCategoryInput">Category</label>
+            <select id="feedCategoryInput">
+              <option value="custom">Custom</option>
+              <option value="top">Top</option>
+              <option value="national">National</option>
+              <option value="business">Business</option>
+              <option value="tech">Tech</option>
+              <option value="sports">Sports</option>
+              <option value="entertainment">Entertainment</option>
+            </select>
+          </div>
         </div>
         <div class="form-error" id="feedFormError" hidden role="alert"></div>
         <div class="custom-feed-list" id="customFeedManageList"></div>

@@ -51,71 +51,176 @@ function writeDb(data) {
   fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2), 'utf8');
 }
 
-// Curated live Indian news RSS sources
-const INDIA_FEEDS = [
+// Curated live US and Indian news RSS channels
+const NEWS_FEEDS = [
+  // US News Channels
+  {
+    id: 'nyt-home',
+    name: 'New York Times',
+    region: 'us',
+    category: 'top',
+    url: 'https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml'
+  },
+  {
+    id: 'nbc-news',
+    name: 'NBC News',
+    region: 'us',
+    category: 'top',
+    url: 'https://feeds.nbcnews.com/nbcnews/public/news'
+  },
+  {
+    id: 'cbs-main',
+    name: 'CBS News',
+    region: 'us',
+    category: 'top',
+    url: 'https://www.cbsnews.com/latest/rss/main'
+  },
+  {
+    id: 'google-us',
+    name: 'Google News US',
+    region: 'us',
+    category: 'top',
+    url: 'https://news.google.com/rss?hl=en-US&gl=US&ceid=US:en'
+  },
+  {
+    id: 'nyt-us',
+    name: 'NYT US News',
+    region: 'us',
+    category: 'national',
+    url: 'https://rss.nytimes.com/services/xml/rss/nyt/US.xml'
+  },
+  {
+    id: 'cbs-us',
+    name: 'CBS News US',
+    region: 'us',
+    category: 'national',
+    url: 'https://www.cbsnews.com/latest/rss/us'
+  },
+  {
+    id: 'npr-news',
+    name: 'NPR News',
+    region: 'us',
+    category: 'national',
+    url: 'https://feeds.npr.org/1001/rss.xml'
+  },
+  {
+    id: 'nyt-business',
+    name: 'NYT Business',
+    region: 'us',
+    category: 'business',
+    url: 'https://rss.nytimes.com/services/xml/rss/nyt/Business.xml'
+  },
+  {
+    id: 'cbs-moneywatch',
+    name: 'CBS MoneyWatch',
+    region: 'us',
+    category: 'business',
+    url: 'https://www.cbsnews.com/latest/rss/moneywatch'
+  },
+  {
+    id: 'nyt-tech',
+    name: 'NYT Technology',
+    region: 'us',
+    category: 'tech',
+    url: 'https://rss.nytimes.com/services/xml/rss/nyt/Technology.xml'
+  },
+  {
+    id: 'cbs-tech',
+    name: 'CBS Tech',
+    region: 'us',
+    category: 'tech',
+    url: 'https://www.cbsnews.com/latest/rss/technology'
+  },
+  {
+    id: 'nyt-sports',
+    name: 'NYT Sports',
+    region: 'us',
+    category: 'sports',
+    url: 'https://rss.nytimes.com/services/xml/rss/nyt/Sports.xml'
+  },
+  {
+    id: 'nyt-arts',
+    name: 'NYT Arts & Culture',
+    region: 'us',
+    category: 'entertainment',
+    url: 'https://rss.nytimes.com/services/xml/rss/nyt/Arts.xml'
+  },
+
+  // India News Channels
   {
     id: 'ndtv-india',
     name: 'NDTV India',
+    region: 'india',
     category: 'national',
     url: 'https://feeds.feedburner.com/ndtvnews-india-news'
   },
   {
     id: 'toi-top',
     name: 'Times of India',
+    region: 'india',
     category: 'top',
     url: 'https://timesofindia.indiatimes.com/rssfeedstopstories.cms'
   },
   {
     id: 'hindu-national',
     name: 'The Hindu',
+    region: 'india',
     category: 'national',
     url: 'https://www.thehindu.com/news/national/feeder/default.rss'
   },
   {
     id: 'google-india',
     name: 'Google News India',
+    region: 'india',
     category: 'top',
     url: 'https://news.google.com/rss?hl=en-IN&gl=IN&ceid=IN:en'
   },
   {
     id: 'toi-business',
     name: 'Times of India Business',
+    region: 'india',
     category: 'business',
     url: 'https://timesofindia.indiatimes.com/rssfeeds/1898055.cms'
   },
   {
     id: 'hindu-business',
     name: 'The Hindu Business',
+    region: 'india',
     category: 'business',
     url: 'https://www.thehindu.com/business/feeder/default.rss'
   },
   {
     id: 'toi-tech',
     name: 'Times of India Tech',
+    region: 'india',
     category: 'tech',
     url: 'https://timesofindia.indiatimes.com/rssfeeds/66949542.cms'
   },
   {
     id: 'hindu-scitech',
     name: 'The Hindu Sci-Tech',
+    region: 'india',
     category: 'tech',
     url: 'https://www.thehindu.com/sci-tech/feeder/default.rss'
   },
   {
     id: 'toi-sports',
     name: 'Times of India Sports',
+    region: 'india',
     category: 'sports',
     url: 'https://timesofindia.indiatimes.com/rssfeeds/4719148.cms'
   },
   {
     id: 'hindu-sport',
     name: 'The Hindu Sport',
+    region: 'india',
     category: 'sports',
     url: 'https://www.thehindu.com/sport/feeder/default.rss'
   },
   {
     id: 'toi-entertainment',
     name: 'Times of India Entertainment',
+    region: 'india',
     category: 'entertainment',
     url: 'https://timesofindia.indiatimes.com/rssfeeds/1081479906.cms'
   }
@@ -134,7 +239,7 @@ const feedCache = new Map(); // key -> { ts, items }
 const imageCache = new Map(); // url -> { ts, contentType, buffer }
 const FEED_CACHE_TTL = 4 * 60 * 1000; // 4 minutes
 const IMAGE_CACHE_TTL = 10 * 60 * 1000; // 10 minutes
-const MAX_IMAGE_CACHE_ITEMS = 60;
+const MAX_IMAGE_CACHE_ITEMS = 80;
 
 // SSRF protection for outbound URL fetches (custom RSS feeds & image proxy)
 function isPrivateIp(ip) {
@@ -231,14 +336,24 @@ function stripHtml(html) {
     .trim();
 }
 
+function isLikelyImageUrl(url, medium = '', type = '') {
+  if (!url || !/^https?:\/\//i.test(url)) return false;
+  const med = String(medium).toLowerCase();
+  const mime = String(type).toLowerCase();
+  if (med === 'video' || med === 'audio') return false;
+  if (mime.startsWith('video/') || mime.startsWith('audio/')) return false;
+  if (/\.(m3u8|mp4|webm|mp3|wav)(\?|$)/i.test(url)) return false;
+  return true;
+}
+
 function extractImageFromItem(item) {
-  // Check media:content
+  // Check media:content (skip video streams like NBC .m3u8)
   const mediaContent = item['media:content'];
   if (mediaContent) {
     const arr = Array.isArray(mediaContent) ? mediaContent : [mediaContent];
     for (const m of arr) {
       const url = m?.['@_url'] || m?.url;
-      if (url && /^https?:\/\//i.test(url)) return url;
+      if (isLikelyImageUrl(url, m?.['@_medium'], m?.['@_type'])) return url;
     }
   }
   // Check media:thumbnail
@@ -247,8 +362,13 @@ function extractImageFromItem(item) {
     const arr = Array.isArray(mediaThumb) ? mediaThumb : [mediaThumb];
     for (const m of arr) {
       const url = m?.['@_url'] || m?.url;
-      if (url && /^https?:\/\//i.test(url)) return url;
+      if (isLikelyImageUrl(url, m?.['@_medium'], m?.['@_type'])) return url;
     }
+  }
+  // Check CBS-style <image> tag on <item>
+  if (item.image) {
+    const rawImg = typeof item.image === 'string' ? item.image : item.image?.url || item.image?.['#text'];
+    if (isLikelyImageUrl(rawImg)) return rawImg.trim();
   }
   // Check enclosure
   const enclosure = item.enclosure;
@@ -257,7 +377,7 @@ function extractImageFromItem(item) {
     for (const e of arr) {
       const url = e?.['@_url'] || e?.url;
       const type = (e?.['@_type'] || '').toLowerCase();
-      if (url && /^https?:\/\//i.test(url) && (!type || type.startsWith('image/'))) {
+      if (isLikelyImageUrl(url, '', type) && (!type || type.startsWith('image/'))) {
         return url;
       }
     }
@@ -273,7 +393,7 @@ function extractImageFromItem(item) {
     const raw = typeof field === 'object' ? field?.['#text'] : field;
     if (typeof raw === 'string') {
       const match = raw.match(/<img[^>]+src=["']([^"']+)["']/i);
-      if (match && match[1] && /^https?:\/\//i.test(match[1])) {
+      if (match && match[1] && isLikelyImageUrl(match[1])) {
         return decodeHtmlEntities(match[1]);
       }
     }
@@ -321,7 +441,7 @@ function parseRssFeed(xmlText, feedMeta) {
       const sText = stripHtml(getTextField(item.source));
       if (sText) sourceName = sText;
     }
-    if (feedMeta.id === 'google-india' && title.includes(' - ')) {
+    if ((feedMeta.id === 'google-india' || feedMeta.id === 'google-us') && title.includes(' - ')) {
       const idx = title.lastIndexOf(' - ');
       if (idx > 20) {
         const suffix = title.slice(idx + 3).trim();
@@ -339,14 +459,15 @@ function parseRssFeed(xmlText, feedMeta) {
       '';
     let summary = stripHtml(rawDesc);
     // Clean Google News repetitive summary
-    if (summary === title || summary.startsWith(title) && summary.length < title.length + 35) {
+    if (summary === title || (summary.startsWith(title) && summary.length < title.length + 35)) {
       summary = '';
     }
     if (summary.length > 360) {
       summary = summary.slice(0, 357).replace(/\s+\S*$/, '') + '...';
     }
+    const regionLabel = feedMeta.region === 'us' ? 'the United States' : feedMeta.region === 'india' ? 'India' : 'the region';
     if (!summary) {
-      summary = `Latest reporting from ${sourceName} covering developments across India.`;
+      summary = `Latest reporting from ${sourceName} covering developments across ${regionLabel}.`;
     }
 
     let link = getTextField(item.link);
@@ -378,6 +499,7 @@ function parseRssFeed(xmlText, feedMeta) {
       imageUrl,
       source: sourceName,
       feedId: feedMeta.id,
+      region: feedMeta.region || 'custom',
       category: feedMeta.category || 'custom',
       publishedAt
     });
@@ -398,7 +520,7 @@ async function fetchSingleFeed(feedMeta, forceRefresh = false) {
     const resp = await fetch(feedMeta.url, {
       signal: controller.signal,
       headers: {
-        'User-Agent': 'SamacharStudio/1.0 (+https://localhost; RSS News Video Maker)',
+        'User-Agent': 'USAmericaTimes/1.0 (+https://localhost; RSS News Video Studio)',
         Accept: 'application/rss+xml, application/xml, text/xml, application/atom+xml, */*'
       }
     });
@@ -428,7 +550,7 @@ app.get('/api/health', (_req, res) => {
 app.get('/api/feeds', (_req, res) => {
   const db = readDb();
   res.json({
-    builtin: INDIA_FEEDS,
+    builtin: NEWS_FEEDS,
     custom: db.customFeeds
   });
 });
@@ -439,6 +561,8 @@ app.post('/api/feeds', async (req, res) => {
     const name = String(req.body?.name || '').trim().slice(0, 60);
     const urlRaw = String(req.body?.url || '').trim();
     const category = String(req.body?.category || 'custom').trim().toLowerCase().slice(0, 24);
+    const rawRegion = String(req.body?.region || 'us').trim().toLowerCase();
+    const region = ['us', 'india', 'custom'].includes(rawRegion) ? rawRegion : 'custom';
 
     if (!name || !urlRaw) {
       return res.status(400).json({ error: 'Feed name and RSS URL are required.' });
@@ -448,6 +572,7 @@ app.post('/api/feeds', async (req, res) => {
     const testFeed = {
       id: `custom-${Date.now()}`,
       name,
+      region,
       category: category || 'custom',
       url: safeUrl
     };
@@ -481,29 +606,46 @@ app.delete('/api/feeds/:id', (req, res) => {
   res.json({ deleted: true });
 });
 
-// Fetch live India news stories
+// Fetch live US & India news stories
 app.get('/api/news', async (req, res) => {
   try {
+    const region = String(req.query.region || 'all').toLowerCase();
     const category = String(req.query.category || 'all').toLowerCase();
     const search = String(req.query.q || '').trim().toLowerCase();
     const forceRefresh = req.query.refresh === '1';
 
     const db = readDb();
-    const allFeeds = [...INDIA_FEEDS, ...db.customFeeds];
+    const allFeeds = [...NEWS_FEEDS, ...db.customFeeds];
+
+    const regionFiltered =
+      region === 'us' || region === 'india'
+        ? allFeeds.filter((f) => (f.region || 'custom') === region)
+        : allFeeds;
 
     let targetFeeds;
     if (category === 'all') {
-      // Pick rich primary feeds across categories for fast aggregation
-      targetFeeds = [
-        ...INDIA_FEEDS.filter((f) =>
-          ['ndtv-india', 'toi-top', 'hindu-national', 'toi-business', 'toi-tech', 'toi-sports'].includes(f.id)
-        ),
-        ...db.customFeeds
-      ];
+      // Pick rich primary US & India channels across categories for fast aggregation
+      const primaryIds = new Set([
+        'nyt-home',
+        'nbc-news',
+        'cbs-us',
+        'nyt-business',
+        'nyt-tech',
+        'ndtv-india',
+        'toi-top',
+        'hindu-national',
+        'toi-business',
+        'toi-sports'
+      ]);
+      targetFeeds = regionFiltered.filter(
+        (f) => primaryIds.has(f.id) || f.id.startsWith('custom-')
+      );
     } else if (category === 'custom') {
-      targetFeeds = db.customFeeds;
+      targetFeeds = db.customFeeds.filter(
+        (f) => region === 'all' || (f.region || 'custom') === region
+      );
     } else {
-      targetFeeds = allFeeds.filter((f) => f.category === category);
+      targetFeeds = regionFiltered.filter((f) => f.category === category);
     }
 
     const results = await Promise.all(
@@ -518,6 +660,7 @@ app.get('/api/news', async (req, res) => {
       feedStatus.push({
         id: r.feed.id,
         name: r.feed.name,
+        region: r.feed.region || 'custom',
         ok: r.ok,
         count: r.items.length,
         error: r.error || null
@@ -535,26 +678,37 @@ app.get('/api/news', async (req, res) => {
         (a) =>
           a.title.toLowerCase().includes(search) ||
           a.summary.toLowerCase().includes(search) ||
-          a.source.toLowerCase().includes(search)
+          a.source.toLowerCase().includes(search) ||
+          (a.region || '').toLowerCase().includes(search)
       );
     }
 
-    // Sort newest first, gently prioritizing stories with images when timestamps are close
-    articles.sort((a, b) => {
-      const tA = new Date(a.publishedAt).getTime();
-      const tB = new Date(b.publishedAt).getTime();
-      return tB - tA;
-    });
+    // Sort newest first; when showing both US and India, interleave so both regions stay prominent
+    articles.sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime());
+
+    if (region === 'all') {
+      const usItems = articles.filter((a) => a.region === 'us');
+      const inItems = articles.filter((a) => a.region === 'india');
+      const otherItems = articles.filter((a) => a.region !== 'us' && a.region !== 'india');
+      const interleaved = [];
+      const maxLen = Math.max(usItems.length, inItems.length);
+      for (let i = 0; i < maxLen; i++) {
+        if (i < usItems.length) interleaved.push(usItems[i]);
+        if (i < inItems.length) interleaved.push(inItems[i]);
+      }
+      articles = [...interleaved, ...otherItems];
+    }
 
     res.json({
       fetchedAt: new Date().toISOString(),
+      region,
       category,
       total: articles.length,
-      articles: articles.slice(0, 60),
+      articles: articles.slice(0, 72),
       feeds: feedStatus
     });
   } catch (err) {
-    res.status(500).json({ error: 'Failed to load India news feeds', detail: err.message });
+    res.status(500).json({ error: 'Failed to load news feeds', detail: err.message });
   }
 });
 
@@ -624,7 +778,7 @@ app.get('/api/projects', (_req, res) => {
 
 app.post('/api/projects', (req, res) => {
   const payload = req.body || {};
-  const title = String(payload.title || 'Untitled India Bulletin').trim().slice(0, 100);
+  const title = String(payload.title || 'US & India Daily News Bulletin').trim().slice(0, 100);
   const scenes = Array.isArray(payload.scenes) ? payload.scenes.slice(0, 20) : [];
   if (scenes.length === 0) {
     return res.status(400).json({ error: 'Add at least one news scene before saving.' });
@@ -639,7 +793,7 @@ app.post('/api/projects', (req, res) => {
   const projectRecord = {
     id: existingIdx >= 0 ? db.projects[existingIdx].id : `proj-${Date.now()}`,
     title,
-    channelName: String(payload.channelName || 'SAMACHAR BRIEF').slice(0, 40),
+    channelName: String(payload.channelName || 'US AMERICA TIMES').slice(0, 40),
     aspectRatio: payload.aspectRatio || '9:16',
     theme: payload.theme || 'crimson',
     musicTrack: payload.musicTrack || 'breaking',
@@ -683,7 +837,7 @@ app.use((err, _req, res, next) => {
 
 if (require.main === module) {
   app.listen(PORT, HOST, () => {
-    console.log(`Samachar Studio running at http://localhost:${PORT}`);
+    console.log(`US America Times running at http://localhost:${PORT}`);
   });
 }
 

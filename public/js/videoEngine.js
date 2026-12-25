@@ -370,14 +370,20 @@ export class VideoEngine {
     ctx.restore();
   }
 
-  drawTricolorRule(ctx, x, y, w, h) {
-    const segW = w / 3;
-    ctx.fillStyle = '#ea6a1f';
-    ctx.fillRect(x, y, segW, h);
-    ctx.fillStyle = '#f8f5ef';
-    ctx.fillRect(x + segW, y, segW, h);
-    ctx.fillStyle = '#15803d';
-    ctx.fillRect(x + segW * 2, y, segW, h);
+  drawAccentRule(ctx, x, y, w, h, theme) {
+    const primaryW = Math.round(w * 0.65);
+    ctx.fillStyle = theme.accent;
+    ctx.fillRect(x, y, primaryW, h);
+    ctx.fillStyle = theme.accentSecondary;
+    ctx.fillRect(x + primaryW, y, w - primaryW, h);
+  }
+
+  getEditionLabel(project) {
+    const regions = new Set((project.scenes || []).map((s) => s.region).filter(Boolean));
+    if (regions.has('us') && regions.has('india')) return 'US & INDIA EDITION';
+    if (regions.has('us')) return 'US NEWS EDITION';
+    if (regions.has('india')) return 'INDIA NEWS EDITION';
+    return 'US & INDIA EDITION';
   }
 
   drawTicker(ctx, W, H, scale, theme, tickerText, timeSec) {
@@ -392,14 +398,14 @@ export class VideoEngine {
     ctx.fillStyle = theme.accentSecondary;
     ctx.fillRect(0, y, W, Math.max(2, Math.round(3 * scale)));
 
-    // Left "INDIA LIVE" pill
-    const tagText = 'INDIA WIRE';
+    // Left "LIVE WIRE" pill
+    const tagText = 'LIVE WIRE';
     const tagFont = `700 ${Math.round(20 * scale)}px "Plus Jakarta Sans", sans-serif`;
     ctx.font = tagFont;
     const tagW = Math.round(ctx.measureText(tagText).width + 36 * scale);
 
     // Scrolling ticker copy
-    const cleanCopy = (tickerText || 'LIVE INDIA NEWS BULLETIN • STAY INFORMED WITH SAMACHAR STUDIO').trim();
+    const cleanCopy = (tickerText || 'US AMERICA TIMES · LIVE US & INDIA NEWS BULLETIN').trim();
     const loopStr = `${cleanCopy}   ◆   ${cleanCopy}   ◆   `;
     ctx.font = `600 ${Math.round(22 * scale)}px "Plus Jakarta Sans", sans-serif`;
     const singleW = ctx.measureText(`${cleanCopy}   ◆   `).width;
@@ -459,30 +465,30 @@ export class VideoEngine {
     const centerX = W / 2;
     const centerY = H * 0.48 + slideY;
 
-    // Tricolor animated bar
+    // Animated broadcast accent bar
     const barW = Math.round(160 * scale * enter);
-    this.drawTricolorRule(ctx, centerX - barW / 2, centerY - 125 * scale, barW, Math.round(7 * scale));
+    this.drawAccentRule(ctx, centerX - barW / 2, centerY - 125 * scale, barW, Math.round(7 * scale), theme);
 
     // Edition label
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = theme.accent;
     ctx.font = `700 ${Math.round(24 * scale)}px "Plus Jakarta Sans", sans-serif`;
-    ctx.fillText('INDIA NEWS EDITION', centerX, centerY - 82 * scale);
+    ctx.fillText(this.getEditionLabel(project), centerX, centerY - 82 * scale);
 
     // Channel Name
-    const channel = (project.channelName || 'SAMACHAR BRIEF').toUpperCase();
+    const channel = (project.channelName || 'US AMERICA TIMES').toUpperCase();
     ctx.fillStyle = theme.ink;
-    ctx.font = `800 ${Math.round(74 * scale)}px "Newsreader", Georgia, serif`;
+    ctx.font = `800 ${Math.round(70 * scale)}px "Newsreader", Georgia, serif`;
     const titleLines = wrapText(ctx, channel, W * 0.84, 2);
     titleLines.forEach((line, idx) => {
-      ctx.fillText(line, centerX, centerY + idx * 82 * scale);
+      ctx.fillText(line, centerX, centerY + idx * 80 * scale);
     });
 
     // Bulletin subtitle & count
-    const subY = centerY + titleLines.length * 82 * scale + 24 * scale;
+    const subY = centerY + titleLines.length * 80 * scale + 24 * scale;
     ctx.fillStyle = theme.inkSub;
-    ctx.font = `500 ${Math.round(26 * scale)}px "Plus Jakarta Sans", sans-serif`;
+    ctx.font = `500 ${Math.round(25 * scale)}px "Plus Jakarta Sans", sans-serif`;
     const countLabel = `${project.scenes.length} ${project.scenes.length === 1 ? 'TOP STORY' : 'TOP STORIES'} · ${formatIstStamp()}`;
     ctx.fillText(countLabel, centerX, subY);
 
@@ -507,15 +513,15 @@ export class VideoEngine {
     const cx = W / 2;
     const cy = H * 0.46 + (1 - enter) * 26 * scale;
 
-    this.drawTricolorRule(ctx, cx - 75 * scale, cy - 100 * scale, 150 * scale, Math.round(6 * scale));
+    this.drawAccentRule(ctx, cx - 75 * scale, cy - 100 * scale, 150 * scale, Math.round(6 * scale), theme);
 
     ctx.fillStyle = theme.ink;
-    ctx.font = `800 ${Math.round(64 * scale)}px "Newsreader", Georgia, serif`;
-    ctx.fillText((project.channelName || 'SAMACHAR BRIEF').toUpperCase(), cx, cy - 22 * scale);
+    ctx.font = `800 ${Math.round(60 * scale)}px "Newsreader", Georgia, serif`;
+    ctx.fillText((project.channelName || 'US AMERICA TIMES').toUpperCase(), cx, cy - 22 * scale);
 
     ctx.fillStyle = theme.accent;
-    ctx.font = `700 ${Math.round(25 * scale)}px "Plus Jakarta Sans", sans-serif`;
-    ctx.fillText('STAY INFORMED · FOLLOW FOR DAILY INDIA UPDATES', cx, cy + 52 * scale);
+    ctx.font = `700 ${Math.round(24 * scale)}px "Plus Jakarta Sans", sans-serif`;
+    ctx.fillText('STAY INFORMED · US & INDIA DAILY COVERAGE', cx, cy + 52 * scale);
 
     const sources = [...new Set(project.scenes.map((s) => s.source).filter(Boolean))].slice(0, 4);
     if (sources.length > 0) {
@@ -612,7 +618,7 @@ export class VideoEngine {
 
       // Accent rule
       cursorY += Math.round(14 * scale);
-      this.drawTricolorRule(ctx, padX, cursorY, Math.round(110 * scale), Math.round(5 * scale));
+      this.drawAccentRule(ctx, padX, cursorY, Math.round(110 * scale), Math.round(5 * scale), theme);
       cursorY += Math.round(26 * scale);
 
       // Summary / Narration
@@ -635,7 +641,7 @@ export class VideoEngine {
       if (img) {
         this.drawKenBurnsImage(ctx, img, 0, 0, W, usableH, scene.motion || 'zoom-in', localProgress);
       } else {
-        this.drawStudioFallbackGraphic(ctx, 0, 0, W, usableH, theme, scene.category || 'INDIA', localProgress);
+        this.drawStudioFallbackGraphic(ctx, 0, 0, W, usableH, theme, scene.category || 'WORLD', localProgress);
       }
 
       // Dramatic side & bottom studio vignette for crystal-clear broadcast legibility
@@ -661,7 +667,7 @@ export class VideoEngine {
       const slideX = (1 - enter) * -32 * scale;
 
       // Category badge + source
-      const catLabel = (scene.category || 'INDIA').toUpperCase();
+      const catLabel = (scene.category || 'NEWS').toUpperCase();
       ctx.font = `700 ${Math.round(20 * scale)}px "Plus Jakarta Sans", sans-serif`;
       const catW = Math.round(ctx.measureText(catLabel).width + 28 * scale);
       const catH = Math.round(36 * scale);
@@ -695,7 +701,7 @@ export class VideoEngine {
       });
 
       cursorY += Math.round(18 * scale);
-      this.drawTricolorRule(ctx, padX + slideX, cursorY, Math.round(120 * scale), Math.round(5 * scale));
+      this.drawAccentRule(ctx, padX + slideX, cursorY, Math.round(120 * scale), Math.round(5 * scale), theme);
       cursorY += Math.round(28 * scale);
 
       // Summary
@@ -717,7 +723,7 @@ export class VideoEngine {
     const leftPad = Math.round((isPortrait ? 44 : 64) * scale);
 
     // Channel pill
-    const chLabel = (project.channelName || 'SAMACHAR BRIEF').toUpperCase();
+    const chLabel = (project.channelName || 'US AMERICA TIMES').toUpperCase();
     ctx.font = `800 ${Math.round(20 * scale)}px "Plus Jakarta Sans", sans-serif`;
     const chW = Math.round(ctx.measureText(chLabel).width + 34 * scale);
     const chH = Math.round(40 * scale);
@@ -787,7 +793,7 @@ export class VideoEngine {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.font = `700 ${Math.round(34 * scale)}px "Newsreader", Georgia, serif`;
-      ctx.fillText('Select India news stories to preview your video', W / 2, H / 2);
+      ctx.fillText('Select US or India news stories to preview your video', W / 2, H / 2);
       ctx.textAlign = 'left';
       return { segment: null, totalDuration: 0 };
     }
