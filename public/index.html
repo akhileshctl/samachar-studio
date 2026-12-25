@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Samachar Studio — India News Feed to Broadcast Video Maker</title>
+  <meta name="description" content="Turn live Indian news feeds into broadcast-ready vertical reels, YouTube news bulletins, and square social videos directly in your browser." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23171614'/%3E%3Crect x='5' y='6' width='22' height='6' rx='1' fill='%23e86c1c'/%3E%3Crect x='5' y='13' width='22' height='6' rx='1' fill='%23faf8f4'/%3E%3Crect x='5' y='20' width='22' height='6' rx='1' fill='%2315803d'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,700;0,6..72,800;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="masthead" role="banner">
+    <div class="masthead-left">
+      <div class="brand-mark" aria-hidden="true">
+        <span class="brand-bar saffron"></span>
+        <span class="brand-bar white"></span>
+        <span class="brand-bar green"></span>
+      </div>
+      <div class="brand-copy">
+        <h1 class="brand-title">Samachar Studio</h1>
+        <span class="brand-sub">India News Video Desk</span>
+      </div>
+    </div>
+
+    <div class="masthead-center">
+      <div class="ist-clock" id="istClock" aria-label="Current Indian Standard Time">--:--:-- IST</div>
+      <span class="divider-dot" aria-hidden="true"></span>
+      <span class="feed-meta" id="liveSourceSummary">Connecting India feeds…</span>
+    </div>
+
+    <div class="masthead-actions">
+      <button type="button" class="btn btn-ghost" id="btnOpenProjects" title="Open saved bulletins">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        <span>Projects</span>
+        <span class="count-chip" id="projectCountChip">0</span>
+      </button>
+      <button type="button" class="btn btn-secondary" id="btnSaveProject">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        <span>Save</span>
+      </button>
+      <button type="button" class="btn btn-primary" id="btnExportVideo">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+        <span>Export HD Video</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="studio-workspace" role="main">
+    <!-- LEFT COLUMN: LIVE INDIA NEWS DESK -->
+    <section class="panel panel-news" aria-label="Live India News Feed">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">India Wire</h2>
+          <p class="panel-subtitle">Pick stories to build your broadcast reel</p>
+        </div>
+        <div class="panel-header-actions">
+          <button type="button" class="btn-icon" id="btnAddFeed" title="Add custom RSS feed" aria-label="Add custom RSS feed">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/><line x1="18" y1="5" x2="18" y2="11"/><line x1="15" y1="8" x2="21" y2="8"/></svg>
+          </button>
+          <button type="button" class="btn-icon" id="btnRefreshFeed" title="Refresh live news" aria-label="Refresh live news">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="news-controls">
+        <div class="search-box">
+          <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="search" id="newsSearchInput" placeholder="Search India headlines, cities, topics…" autocomplete="off" />
+        </div>
+
+        <nav class="category-strip" id="categoryStrip" aria-label="News categories">
+          <button type="button" class="cat-btn active" data-category="all">All India</button>
+          <button type="button" class="cat-btn" data-category="top">Top</button>
+          <button type="button" class="cat-btn" data-category="national">National</button>
+          <button type="button" class="cat-btn" data-category="business">Business</button>
+          <button type="button" class="cat-btn" data-category="tech">Tech</button>
+          <button type="button" class="cat-btn" data-category="sports">Sports</button>
+          <button type="button" class="cat-btn" data-category="entertainment">Entertainment</button>
+          <button type="button" class="cat-btn" data-category="custom">Custom</button>
+        </nav>
+
+        <div class="quick-curate-bar">
+          <button type="button" class="btn btn-subtle btn-full" id="btnAutoBulletin">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span>Auto-Build 4-Story India Bulletin</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="news-list" id="newsList" role="list" aria-live="polite">
+        <div class="empty-state">Loading live India news feeds…</div>
+      </div>
+    </section>
+
+    <!-- CENTER COLUMN: BROADCAST PREVIEW & VIDEO MONITOR -->
+    <section class="panel panel-stage" aria-label="Video Preview Studio">
+      <div class="stage-toolbar">
+        <div class="control-group" role="group" aria-label="Aspect Ratio">
+          <span class="control-label">Format</span>
+          <div class="segmented" id="aspectSegmented">
+            <button type="button" class="seg-btn active" data-aspect="9:16" title="Vertical Reels & Shorts (1080×1920)">9:16 Reel</button>
+            <button type="button" class="seg-btn" data-aspect="16:9" title="Widescreen Broadcast (1920×1080)">16:9 HD</button>
+            <button type="button" class="seg-btn" data-aspect="1:1" title="Social Square (1080×1080)">1:1 Square</button>
+          </div>
+        </div>
+
+        <div class="control-group" role="group" aria-label="Broadcast Theme">
+          <span class="control-label">Look</span>
+          <div class="theme-swatches" id="themeSwatches">
+            <button type="button" class="swatch-btn active" data-theme="crimson" title="Prime Time Crimson">
+              <span class="swatch-dot" style="background: linear-gradient(135deg, #141417 50%, #D63322 50%);"></span>
+              <span>Crimson</span>
+            </button>
+            <button type="button" class="swatch-btn" data-theme="editorial" title="Morning Editorial">
+              <span class="swatch-dot" style="background: linear-gradient(135deg, #F6F2EA 50%, #C84B1F 50%);"></span>
+              <span>Editorial</span>
+            </button>
+            <button type="button" class="swatch-btn" data-theme="bharat" title="Bharat Express">
+              <span class="swatch-dot" style="background: linear-gradient(135deg, #0F172A 45%, #EA6A1F 45%, #15803D 100%);"></span>
+              <span>Bharat</span>
+            </button>
+            <button type="button" class="swatch-btn" data-theme="markets" title="Tech & Markets">
+              <span class="swatch-dot" style="background: linear-gradient(135deg, #14181F 50%, #10B981 50%);"></span>
+              <span>Markets</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="monitor-well">
+        <div class="monitor-overlay-badge" id="resolutionBadge">1080 × 1920 · 30 FPS</div>
+        <div class="monitor-frame" id="monitorFrame" data-aspect="9:16">
+          <canvas id="previewCanvas" width="540" height="960" aria-label="Live video preview canvas"></canvas>
+        </div>
+      </div>
+
+      <div class="transport-deck">
+        <div class="transport-top">
+          <div class="transport-buttons">
+            <button type="button" class="btn-icon" id="btnRestart" title="Restart from beginning" aria-label="Restart">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
+            </button>
+            <button type="button" class="btn-play" id="btnPlayPause" aria-label="Play or pause preview">
+              <svg id="iconPlay" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              <svg id="iconPause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="display:none"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+            </button>
+            <button type="button" class="btn-icon" id="btnToggleMute" title="Toggle music audio" aria-label="Toggle audio">
+              <svg id="iconVolOn" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+              <svg id="iconVolOff" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+            </button>
+            <label class="voice-toggle" title="Read headlines aloud during preview">
+              <input type="checkbox" id="chkSpeechPreview" />
+              <span>Voice Preview</span>
+            </label>
+          </div>
+
+          <div class="timecode" id="timecodeDisplay">00:00.0 / 00:00.0</div>
+
+          <div class="transport-extra">
+            <button type="button" class="btn btn-ghost btn-sm" id="btnExportScript" title="Download formatted broadcast script">
+              Script .txt
+            </button>
+          </div>
+        </div>
+
+        <div class="timeline-scrubber-wrap">
+          <input type="range" id="timelineScrubber" min="0" max="1000" value="0" step="1" aria-label="Video timeline scrubber" />
+          <div class="timeline-segments" id="timelineSegments"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: STORYBOARD & PRODUCTION SETTINGS -->
+    <section class="panel panel-inspector" aria-label="Storyboard and Production Settings">
+      <div class="inspector-tabs" role="tablist">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="storyboard" id="tabStoryboard">
+          Storyboard <span class="tab-count" id="sceneCountBadge">0</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="settings" id="tabSettings">
+          Broadcast &amp; Audio
+        </button>
+      </div>
+
+      <!-- STORYBOARD TAB -->
+      <div class="inspector-pane active" id="paneStoryboard">
+        <div class="storyboard-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="btnAddCustomScene">
+            + Custom Story Card
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnClearStoryboard">
+            Clear All
+          </button>
+        </div>
+
+        <div class="scene-queue" id="sceneQueue" role="list">
+          <div class="empty-state compact">Select stories from the India Wire to assemble your video.</div>
+        </div>
+
+        <div class="scene-editor" id="sceneEditor" hidden>
+          <div class="scene-editor-head">
+            <h3 class="editor-title" id="editorSceneHeading">Edit Scene</h3>
+            <span class="editor-meta" id="editorSceneDurationLabel">6.0s</span>
+          </div>
+
+          <div class="field-group">
+            <label for="editHeadline">Headline</label>
+            <textarea id="editHeadline" rows="2" maxlength="160" placeholder="Enter broadcast headline…"></textarea>
+          </div>
+
+          <div class="field-group">
+            <label for="editSummary">Narration / Caption</label>
+            <textarea id="editSummary" rows="3" maxlength="320" placeholder="Short broadcast summary shown on screen…"></textarea>
+          </div>
+
+          <div class="field-row">
+            <div class="field-group">
+              <label for="editCategory">Section Tag</label>
+              <input type="text" id="editCategory" maxlength="24" placeholder="NATIONAL" />
+            </div>
+            <div class="field-group">
+              <label for="editSource">Source Credit</label>
+              <input type="text" id="editSource" maxlength="40" placeholder="NDTV India" />
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field-group">
+              <label for="editDuration">Duration (<span id="editDurationVal">6</span>s)</label>
+              <input type="range" id="editDuration" min="3" max="12" step="0.5" value="6" />
+            </div>
+            <div class="field-group">
+              <label for="editMotion">Camera Motion</label>
+              <select id="editMotion">
+                <option value="zoom-in">Ken Burns Zoom In</option>
+                <option value="zoom-out">Ken Burns Zoom Out</option>
+                <option value="pan-left">Smooth Pan Left</option>
+                <option value="pan-right">Smooth Pan Right</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="editImageUrl">Scene Image URL or Local Upload</label>
+            <div class="image-input-row">
+              <input type="url" id="editImageUrl" placeholder="https://… (leave blank for studio graphic)" />
+              <label class="btn btn-secondary btn-sm file-upload-btn" title="Upload an image from disk">
+                Upload
+                <input type="file" id="editImageFile" accept="image/*" hidden />
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BROADCAST & AUDIO SETTINGS TAB -->
+      <div class="inspector-pane" id="paneSettings">
+        <div class="settings-form">
+          <div class="field-group">
+            <label for="settingProjectTitle">Bulletin Title</label>
+            <input type="text" id="settingProjectTitle" maxlength="100" value="India Daily News Bulletin" />
+          </div>
+
+          <div class="field-group">
+            <label for="settingChannelName">Channel Brand / Watermark</label>
+            <input type="text" id="settingChannelName" maxlength="36" value="SAMACHAR BRIEF" />
+          </div>
+
+          <div class="toggle-grid">
+            <label class="switch-row">
+              <span>Intro Slate (2.6s)</span>
+              <input type="checkbox" id="settingShowIntro" checked />
+            </label>
+            <label class="switch-row">
+              <span>Outro Slate (2.4s)</span>
+              <input type="checkbox" id="settingShowOutro" checked />
+            </label>
+            <label class="switch-row">
+              <span>Breaking News Ticker</span>
+              <input type="checkbox" id="settingShowTicker" checked />
+            </label>
+          </div>
+
+          <div class="field-group">
+            <div class="label-row">
+              <label for="settingTickerText">Scrolling Ticker Copy</label>
+              <button type="button" class="link-btn" id="btnFillTicker">Fill from Wire</button>
+            </div>
+            <textarea id="settingTickerText" rows="2" maxlength="500" placeholder="Breaking headlines scroll along the lower third…"></textarea>
+          </div>
+
+          <hr class="section-rule" />
+
+          <div class="field-group">
+            <label for="settingMusicTrack">Newsroom Music Bed</label>
+            <select id="settingMusicTrack">
+              <option value="breaking">Breaking Pulse (Urgent Newsroom)</option>
+              <option value="primetime">Prime Time Desk (Evening Bulletin)</option>
+              <option value="morning">Morning Raga Synth (Warm Editorial)</option>
+              <option value="tech">Tech &amp; Markets Wire (Modern Pulse)</option>
+              <option value="none">Silent (No Background Music)</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="settingMusicVolume">Music Level (<span id="musicVolumeVal">45</span>%)</label>
+            <input type="range" id="settingMusicVolume" min="0" max="100" value="45" />
+          </div>
+
+          <hr class="section-rule" />
+
+          <div class="field-group">
+            <label>Custom Voiceover Track (Included in Export)</label>
+            <p class="helper-copy">Record your own commentary over the bulletin. Background music automatically ducks while you speak.</p>
+            <div class="voiceover-controls">
+              <button type="button" class="btn btn-secondary btn-sm" id="btnRecordVoiceover">
+                <span class="rec-dot" id="recDot"></span>
+                <span id="recLabel">Record Voiceover</span>
+              </button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btnClearVoiceover" hidden>Remove</button>
+            </div>
+            <div class="voiceover-status" id="voiceoverStatus">No voiceover recorded</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- EXPORT VIDEO MODAL -->
+  <div class="modal-backdrop" id="exportModal" hidden role="dialog" aria-modal="true" aria-labelledby="exportModalTitle">
+    <div class="modal-card modal-export">
+      <div class="modal-head">
+        <h2 id="exportModalTitle">Export Broadcast Video</h2>
+        <button type="button" class="btn-icon" id="btnCloseExportModal" aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div id="exportProgressView">
+          <p class="export-status-text" id="exportStatusText">Preparing HD assets…</p>
+          <div class="progress-track">
+            <div class="progress-fill" id="exportProgressBar" style="width: 0%"></div>
+          </div>
+          <div class="export-telemetry">
+            <span id="exportPercentLabel">0%</span>
+            <span id="exportTimeLabel">Starting render…</span>
+          </div>
+          <div class="modal-footer-inline">
+            <button type="button" class="btn btn-secondary" id="btnCancelExport">Cancel Render</button>
+          </div>
+        </div>
+
+        <div id="exportResultView" hidden>
+          <div class="video-result-wrap">
+            <video id="exportedVideoPlayer" controls playsinline></video>
+          </div>
+          <div class="export-meta-row" id="exportMetaRow"></div>
+          <div class="modal-footer-inline">
+            <button type="button" class="btn btn-secondary" id="btnReExport">Render Again</button>
+            <a class="btn btn-primary" id="btnDownloadVideo" download="samachar-bulletin.webm">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Download Video</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD CUSTOM RSS FEED MODAL -->
+  <div class="modal-backdrop" id="feedModal" hidden role="dialog" aria-modal="true" aria-labelledby="feedModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="feedModalTitle">Add Indian RSS News Feed</h2>
+        <button type="button" class="btn-icon" id="btnCloseFeedModal" aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form class="modal-body" id="addFeedForm">
+        <div class="field-group">
+          <label for="feedNameInput">Publication Name</label>
+          <input type="text" id="feedNameInput" required maxlength="60" placeholder="e.g., Indian Express, LiveMint, Deccan Herald" />
+        </div>
+        <div class="field-group">
+          <label for="feedUrlInput">RSS / Atom Feed URL</label>
+          <input type="url" id="feedUrlInput" required placeholder="https://indianexpress.com/section/india/feed/" />
+        </div>
+        <div class="field-group">
+          <label for="feedCategoryInput">Category</label>
+          <select id="feedCategoryInput">
+            <option value="custom">Custom</option>
+            <option value="national">National</option>
+            <option value="business">Business</option>
+            <option value="tech">Tech</option>
+            <option value="sports">Sports</option>
+            <option value="entertainment">Entertainment</option>
+          </select>
+        </div>
+        <div class="form-error" id="feedFormError" hidden role="alert"></div>
+        <div class="custom-feed-list" id="customFeedManageList"></div>
+        <div class="modal-footer-inline">
+          <button type="button" class="btn btn-secondary" id="btnCancelFeedModal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnSubmitFeed">Verify &amp; Add Feed</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- SAVED PROJECTS DRAWER -->
+  <div class="drawer-backdrop" id="projectsDrawer" hidden role="dialog" aria-modal="true" aria-labelledby="projectsDrawerTitle">
+    <div class="drawer-panel">
+      <div class="modal-head">
+        <h2 id="projectsDrawerTitle">Saved Video Bulletins</h2>
+        <button type="button" class="btn-icon" id="btnCloseProjects" aria-label="Close drawer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="drawer-body" id="projectsList">
+        <div class="empty-state">No saved bulletins yet.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
