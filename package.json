@@ -3,6 +3,10 @@
   "version": "1.0.0",
   "description": "India News Feed to Broadcast Video Studio",
   "main": "server.js",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js"

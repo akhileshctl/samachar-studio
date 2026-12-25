@@ -1,6 +1,7 @@
 const express = require('express');
 const path = require('path');
 const fs = require('fs');
+const os = require('os');
 const dns = require('dns').promises;
 const net = require('net');
 const { XMLParser } = require('fast-xml-parser');
@@ -12,8 +13,10 @@ const HOST = process.env.K_SERVICE ? '0.0.0.0' : '127.0.0.1';
 app.use(express.json({ limit: '4mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Persistent local JSON store for saved video projects and custom RSS feeds
-const DATA_DIR = path.join(__dirname, 'data');
+// Persistent local JSON store (uses /tmp on Vercel serverless read-only filesystem)
+const DATA_DIR = process.env.VERCEL
+  ? path.join(os.tmpdir(), 'samachar-studio-data')
+  : path.join(__dirname, 'data');
 const DB_FILE = path.join(DATA_DIR, 'studio-db.json');
 
 function ensureDb() {
@@ -671,6 +674,17 @@ app.delete('/api/projects/:id', (req, res) => {
   res.json({ deleted: true });
 });
 
-app.listen(PORT, HOST, () => {
-  console.log(`Samachar Studio running at http://localhost:${PORT}`);
+// Explicit error-handling middleware (recommended for Vercel Functions)
+app.use((err, _req, res, next) => {
+  if (res.headersSent) return next(err);
+  console.error('Unhandled server error:', err);
+  res.status(500).json({ error: 'Internal server error' });
 });
+
+if (require.main === module) {
+  app.listen(PORT, HOST, () => {
+    console.log(`Samachar Studio running at http://localhost:${PORT}`);
+  });
+}
+
+module.exports = app;

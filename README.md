@@ -33,3 +33,11 @@ Open `http://localhost:8080` in your browser.
 - `public/js/videoEngine.js` — Canvas 2D broadcast compositor and `MediaRecorder` HD exporter.
 - `public/js/audioEngine.js` — Procedural Web Audio broadcast soundtrack and microphone voiceover mixer.
 - `public/js/app.js` & `public/js/api.js` — Studio state, storyboard editor, timeline scrubber, and API client.
+- `vercel.json` — Vercel native Express framework configuration (`public/` served via CDN, `server.js` as a Vercel Function).
+
+## Deploy on Vercel
+
+1. Open [Import on Vercel](https://vercel.com/new/import?s=https%3A%2F%2Fgithub.com%2Fakhileshctl%2Fsamachar-studio) (or go to [vercel.com/new](https://vercel.com/new) and import `akhileshctl/samachar-studio`).
+2. Keep the default **Express** settings (no build command or output directory needed) and click **Deploy**.
+
+> Note: On Vercel serverless functions, saved projects and custom feeds are stored in ephemeral `/tmp` storage. For permanent cloud persistence across serverless cold starts, connect a managed database.
